@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="tr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPSS 2026: Strateji ve Takip Asistanı</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#f0fdfa', 100: '#ccfbf1', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 900: '#134e4a' },
+                        accent: '#f59e0b',
+                    },
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'glow': '0 0 15px rgba(20, 184, 166, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .chart-container, .tracking-chart-container { position: relative; width: 100%; height: 250px; }
+        .hide-scroll-bar::-webkit-scrollbar { display: none; }
+        .hide-scroll-bar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-btn { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .tab-btn.active { background-color: #0f766e; color: #ffffff; border-color: #0f766e; box-shadow: 0 4px 6px -1px rgba(20, 184, 166, 0.2); }
+        .fade-in { animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .radar-scroll::-webkit-scrollbar { width: 4px; }
+        .radar-scroll::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.1); border-radius: 10px; }
+        .radar-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+        .topic-card { border-radius: 1rem; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s, box-shadow 0.2s; }
+        .topic-card:hover { transform: translateY(-2px); }
+        .action-btn-active { background: linear-gradient(135deg, #14b8a6, #0d9488); color: white; box-shadow: 0 4px 10px rgba(20, 184, 166, 0.3); border: none; }
+        html.dark .topic-card { background: #1e293b; border: 1px solid #334155; }
+        html.light .topic-card { background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+        html.dark .action-btn-done { background: #0f172a; color: #64748b; border: 1px dashed #334155; cursor: not-allowed; }
+        html.light .action-btn-done { background: #f1f5f9; color: #94a3b8; border: 1px dashed #cbd5e1; cursor: not-allowed; }
+    </style>
+</head>
+<body class="antialiased pb-12 bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300">
+
+    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-100 dark:bg-brand-900/50 p-2 rounded-xl text-xl">🎯</div>
+                <div>
+                    <h1 class="text-lg font-bold leading-tight">KPSS Asistanı</h1>
+                    <p class="text-[10px] font-semibold text-brand-600 dark:text-brand-400 tracking-wider uppercase">Sürüm 2.1 (Kararlı)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="themeToggle" class="p-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 active:scale-95 transition-all outline-none">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-soft border border-slate-100 dark:border-slate-800 relative overflow-hidden transition-colors duration-300">
+            <div class="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-gradient-to-br from-brand-50 to-brand-100 dark:from-brand-900/20 dark:to-brand-800/20 rounded-full blur-3xl opacity-60"></div>
+            
+            <div class="relative z-10">
+                <h2 class="text-2xl font-extrabold mb-1">Merhaba İbrahim 👋</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mb-6 font-medium">Temmuz sonu hedefine ulaşmak için adım adım ilerliyoruz.</p>
+
+                <div class="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/50 shadow-inner">
+                    <div class="flex justify-between items-end mb-3 font-bold">
+                        <span class="text-sm text-slate-700 dark:text-slate-300">Banko Konular İlerlemesi</span>
+                        <div class="flex items-baseline gap-1">
+                            <span id="progressText" class="text-2xl text-brand-600 dark:text-brand-400">0</span>
+                            <span class="text-sm text-slate-400 dark:text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-200/80 dark:bg-slate-700/80 rounded-full h-3.5 overflow-hidden shadow-inner relative">
+                        <div id="progressBar" class="bg-gradient-to-r from-brand-400 to-brand-600 dark:from-brand-500 dark:to-brand-400 h-full rounded-full transition-all duration-1000 ease-out shadow-glow relative" style="width: 0%">
+                            <div class="absolute top-0 left-0 right-0 bottom-0 bg-white/20" style="clip-path: polygon(0 0, 100% 0, 80% 100%, 0% 100%);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-gradient-to-br from-slate-800 to-slate-950 dark:from-black dark:to-slate-900 rounded-3xl p-6 shadow-xl border border-slate-700 dark:border-slate-800 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-brand-500/10 rounded-full blur-3xl"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="md:w-1/3">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="bg-brand-500/20 p-2.5 rounded-xl border border-brand-500/30">
+                            <span class="text-xl">📡</span>
+                        </div>
+                        <h2 class="text-lg font-bold text-white tracking-wide">Tekrar Radarı</h2>
+                    </div>
+                    <p class="text-slate-400 text-xs leading-relaxed mt-2">
+                        Öğrendiklerini kalıcı hafızaya atmak için 1-7-30 kuralı iş başında.
+                    </p>
+                </div>
+                
+                <div class="md:w-2/3 bg-slate-950/40 p-2 rounded-2xl border border-white/5 min-h-[140px] max-h-[220px] overflow-y-auto radar-scroll shadow-inner">
+                    <div id="radarList" class="space-y-2 p-2">
+                        <div class="text-slate-400 text-sm font-medium text-center py-6 flex flex-col items-center gap-2">
+                            <span class="text-2xl opacity-50">✨</span>
+                            Sistem Başlatılıyor...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-3xl shadow-soft border border-slate-100 dark:border-slate-800 overflow-hidden transition-colors duration-300">
+            <div class="px-6 pt-6 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <h2 class="text-lg font-bold mb-4">Dersler & Konu Kartları</h2>
+                
+                <div class="flex overflow-x-auto hide-scroll-bar gap-3 pb-2" id="subjectTabs">
+                    <button class="tab-btn active px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95" data-target="turkce">📖 Türkçe</button>
+                    <button class="tab-btn px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95" data-target="matematik">🧮 Matematik</button>
+                    <button class="tab-btn px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95" data-target="tarih">🏛️ Tarih</button>
+                    <button class="tab-btn px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95" data-target="cografya">🗺️ Coğrafya</button>
+                    <button class="tab-btn px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 active:scale-95" data-target="vatandaslik">⚖️ Vatandaşlık</button>
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-50/50 dark:bg-slate-950/30 min-h-[400px]">
+                
+                <div id="turkce" class="tab-content fade-in block">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Paragrafta Anlam</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Okuduğunu anlama ve yorumlama. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">15-18 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="turkce_paragraf" data-topic-name="Türkçe: Paragrafta Anlam">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Sözcükte/Cümlede Anlam</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Kelime anlamı ve boşluk doldurma. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-5 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="turkce_cumle" data-topic-name="Türkçe: Sözcük/Cümle Anlamı">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Yazım Kuralları</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Yanlış yazım bulma ve noktalama. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="turkce_yazim" data-topic-name="Türkçe: Yazım Kuralları">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Sözel Mantık</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Tablo oluşturma ve sıralama. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="turkce_mantik" data-topic-name="Türkçe: Sözel Mantık">Konuyu Bitirdim</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="matematik" class="tab-content fade-in hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Problemler</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Sayı, Kesir, Yaş, Yüzde problemleri. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">10-12 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="mat_problemler" data-topic-name="Matematik: Problemler">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Sayısal Mantık</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Kurallı analitik düşünme. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="mat_mantik" data-topic-name="Matematik: Sayısal Mantık">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Rasyonel & Üslü & Köklü</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Temel işlem kuralları. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="mat_temel" data-topic-name="Matematik: Rasyonel/Üslü">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Geometri</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Üçgen, çokgen açı ve alan bulma. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2-3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="mat_geo" data-topic-name="Matematik: Geometri">Konuyu Bitirdim</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tarih" class="tab-content fade-in hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Atatürk İlkeleri</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">İnkılap ve ilke eşleştirmeleri. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="tarih_ilke" data-topic-name="Tarih: İlkeler">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Milli Mücadele</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Kongreler ve TBMM dönemi. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">4-5 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="tarih_milli" data-topic-name="Tarih: Milli Mücadele">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Osmanlı Kültür</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Devlet yapısı ve divan. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2-3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="tarih_osmkultur" data-topic-name="Tarih: Osmanlı Kültür">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">19. YY Islahatları</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Padişahlar ve fermanlar. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="tarih_osm19yy" data-topic-name="Tarih: 19.YY Islahatları">Konuyu Bitirdim</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cografya" class="tab-content fade-in hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Yer Şekilleri</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Haritada dağ, ova ve platolar. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="cog_yersekilleri" data-topic-name="Coğrafya: Yer Şekilleri">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Nüfus ve Yerleşme</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Dağılış ve nüfus piramitleri. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="cog_nufus" data-topic-name="Coğrafya: Nüfus">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">İklim ve Bitki Örtüsü</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Grafik analizi ve yağış türleri. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2-3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="cog_iklim" data-topic-name="Coğrafya: İklim">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Ekonomik Coğrafya</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Tarım, maden ve sanayi. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">4-5 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="cog_ekonomi" data-topic-name="Coğrafya: Ekonomi">Konuyu Bitirdim</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="vatandaslik" class="tab-content fade-in hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Temel Hukuk</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Yaptırımlar ve ehliyet türleri. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2-3 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="vat_temel" data-topic-name="Vatandaşlık: Temel Hukuk">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">Yasama-Yürütme-Yargı</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">TBMM ve Yüksek Mahkemeler. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">3-4 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="vat_3y" data-topic-name="Vatandaşlık: Yürütme/Yargı">Konuyu Bitirdim</button>
+                        </div>
+                        <div class="topic-card">
+                            <div><h4 class="font-bold text-base mb-1">İdare Hukuku</h4><p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5">Merkezden ve yerinden yönetim. <strong class="text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-900/30 px-1.5 py-0.5 rounded ml-1">2 Soru</strong></p></div>
+                            <button class="topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all active:scale-95" data-topic-id="vat_idare" data-topic-name="Vatandaşlık: İdare Hukuku">Konuyu Bitirdim</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-soft border border-slate-100 dark:border-slate-800 transition-colors duration-300">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="bg-accent/10 p-2.5 rounded-xl text-accent">📈</div>
+                <h2 class="text-xl font-bold">Analiz & Takip</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200/60 dark:border-slate-700/50">
+                    <form id="trackingForm" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Tarih</label>
+                            <input type="date" id="trackDate" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all shadow-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Çözülen Soru</label>
+                            <input type="number" id="trackQuestions" placeholder="Örn: 150" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500/50 focus:border-brand-500 transition-all shadow-sm" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 uppercase tracking-wide">Deneme Neti</label>
+                            <input type="number" step="0.25" id="trackNet" placeholder="İsteğe Bağlı" class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent transition-all shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold py-3.5 rounded-xl active:scale-95 transition-all shadow-md mt-2">Günlüğe Kaydet</button>
+                    </form>
+                </div>
+                
+                <div class="lg:col-span-2">
+                    <div class="tracking-chart-container">
+                        <canvas id="trackingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-800 text-white mt-8">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-slate-800 p-2 rounded-xl text-slate-300">⚙️</div>
+                <h2 class="text-lg font-bold">Yedekleme & Ayarlar</h2>
+            </div>
+            <p class="text-slate-400 text-xs mb-5 leading-relaxed">
+                Verilerini güvene al. Telefon değiştirirsen veya uygulamayı silersen, bu kodu kopyalayıp yeni cihaza aktarman yeterlidir.
+            </p>
+            <div class="space-y-4">
+                <textarea id="backupTextarea" rows="2" class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 text-brand-400 font-mono text-xs focus:outline-none focus:border-brand-500 transition-colors resize-none shadow-inner" placeholder="Yedekleme kodun burada belirecek..."></textarea>
+                <div class="flex gap-3">
+                    <button id="btnExport" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-semibold active:scale-95 transition-all border border-slate-700">Dışa Aktar</button>
+                    <button id="btnImport" class="flex-1 py-3 bg-brand-600 hover:bg-brand-500 rounded-xl text-sm font-semibold active:scale-95 transition-all shadow-glow">İçe Aktar</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- HATA YAKALAYICI KATMAN EKLENDİ ---
+            try {
+                // --- Dark/Light Mode Logic ---
+                const themeToggleBtn = document.getElementById('themeToggle');
+                const themeIcon = document.getElementById('themeIcon');
+                const htmlTag = document.documentElement;
+
+                let prefersDark = false;
+                try { prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch(e){}
+                
+                const savedTheme = localStorage.getItem('kpss_theme_v2');
+                if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+                    htmlTag.classList.add('dark');
+                    themeIcon.textContent = '☀️';
+                } else {
+                    htmlTag.classList.remove('dark');
+                    themeIcon.textContent = '🌙';
+                }
+
+                themeToggleBtn.addEventListener('click', () => {
+                    htmlTag.classList.toggle('dark');
+                    const isDark = htmlTag.classList.contains('dark');
+                    try { localStorage.setItem('kpss_theme_v2', isDark ? 'dark' : 'light'); } catch(e){}
+                    themeIcon.textContent = isDark ? '☀️' : '🌙';
+                    
+                    if (trackingChartInstance && typeof Chart !== 'undefined') {
+                        updateChartTheme(isDark);
+                    }
+                });
+
+                // --- UI Setup (Android Uyumluluğu Artırıldı) ---
+                const todayStr = new Date().toISOString().split('T')[0];
+                document.getElementById('trackDate').value = todayStr;
+
+                // --- Tab Navigation Logic ---
+                const tabBtns = document.querySelectorAll('.tab-btn');
+                const tabContents = document.querySelectorAll('.tab-content');
+
+                tabBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        tabBtns.forEach(b => {
+                            b.classList.remove('active');
+                            b.style.backgroundColor = ''; b.style.color = ''; b.style.borderColor = '';
+                        });
+                        tabContents.forEach(c => { c.classList.remove('block'); c.classList.add('hidden'); });
+                        
+                        btn.classList.add('active');
+                        btn.style.backgroundColor = '#0f766e'; btn.style.color = '#ffffff'; btn.style.borderColor = '#0f766e';
+                        
+                        const targetContent = document.getElementById(btn.getAttribute('data-target'));
+                        if(targetContent) {
+                            targetContent.classList.remove('hidden'); targetContent.classList.add('block');
+                        }
+                    });
+                });
+
+                // --- Data Storage Keys (Güvenli Çekim Katmanı) ---
+                const STORE_REPS = 'kpss2026_reps_v4';
+                const STORE_TRACK = 'kpss2026_track_v4';
+                
+                let appData = {};
+                let trackData = [];
+                
+                try {
+                    const storedReps = localStorage.getItem(STORE_REPS);
+                    if(storedReps) appData = JSON.parse(storedReps);
+                } catch(e) { appData = {}; }
+
+                try {
+                    const storedTrack = localStorage.getItem(STORE_TRACK);
+                    if(storedTrack) trackData = JSON.parse(storedTrack);
+                } catch(e) { trackData = []; }
+
+                if (!appData || typeof appData !== 'object') appData = {};
+                if (!Array.isArray(trackData)) trackData = [];
+
+                const actionBtns = document.querySelectorAll('.topic-action-btn');
+                const TOTAL_TOPICS = actionBtns.length > 0 ? actionBtns.length : 1;
+
+                function updateProgress() {
+                    const completedCount = Object.keys(appData).length;
+                    const percentage = Math.round((completedCount / TOTAL_TOPICS) * 100);
+                    document.getElementById('progressBar').style.width = `${percentage}%`;
+                    document.getElementById('progressText').textContent = percentage;
+                }
+
+                function updateButtonStates() {
+                    actionBtns.forEach(btn => {
+                        const topicId = btn.getAttribute('data-topic-id');
+                        if (appData[topicId]) {
+                            btn.textContent = `Tamamlandı ✓`;
+                            btn.className = "topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all action-btn-done";
+                            btn.disabled = true;
+                        } else {
+                            btn.className = "topic-action-btn w-full py-2.5 rounded-xl font-bold text-sm transition-all action-btn-active active:scale-95";
+                        }
+                    });
+                    updateProgress();
+                }
+
+                const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+                const currentDayTimestamp = (new Date()).setHours(0,0,0,0);
+
+                function renderRadar() {
+                    const radarList = document.getElementById('radarList');
+                    radarList.innerHTML = '';
+                    let pendingTasks = [];
+
+                    for (const [topicId, topicData] of Object.entries(appData)) {
+                        const finishTime = topicData.finishDate;
+                        const reps = topicData.reps || { rep1: false, rep7: false, rep30: false };
+                        const checks = [
+                            { dayOffset: 1, label: "1. GÜN", key: "rep1" },
+                            { dayOffset: 7, label: "7. GÜN", key: "rep7" },
+                            { dayOffset: 30, label: "30. GÜN", key: "rep30" }
+                        ];
+
+                        for (const check of checks) {
+                            const targetTime = finishTime + (check.dayOffset * ONE_DAY_MS);
+                            if (currentDayTimestamp >= targetTime && !reps[check.key]) {
+                                pendingTasks.push({ id: topicId, name: topicData.name, check: check });
+                                break; 
+                            }
+                        }
+                    }
+
+                    if (pendingTasks.length === 0) {
+                        radarList.innerHTML = `
+                            <div class="text-brand-500 dark:text-brand-400 text-sm font-medium text-center py-6 flex flex-col items-center gap-2">
+                                <span class="text-3xl opacity-80 drop-shadow-lg shadow-brand-500">✨</span>
+                                Şu an radar temiz. Harika gidiyorsun!
+                            </div>`;
+                        return;
+                    }
+
+                    pendingTasks.forEach(task => {
+                        const item = document.createElement('div');
+                        item.className = "bg-slate-900 p-3.5 rounded-xl flex items-center justify-between border border-slate-700/50 mb-2 shadow-sm";
+                        item.innerHTML = `
+                            <div class="flex items-center gap-3">
+                                <div class="bg-accent/20 text-accent text-[10px] uppercase font-extrabold px-2 py-1 rounded shadow-inner tracking-wider">
+                                    ${task.check.label}
+                                </div>
+                                <span class="text-slate-200 text-sm font-semibold truncate max-w-[120px] sm:max-w-xs">${task.name}</span>
+                            </div>
+                            <button class="rep-complete-btn bg-brand-500 hover:bg-brand-400 text-white text-xs font-bold py-1.5 px-4 rounded-lg transition-colors active:scale-95 shadow-md" data-topic-id="${task.id}" data-rep-key="${task.check.key}">
+                                Yapıldı
+                            </button>
+                        `;
+                        radarList.appendChild(item);
+                    });
+
+                    // currentTarget kullanarak EventListener hatasını sıfıra indirdik
+                    document.querySelectorAll('.rep-complete-btn').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const tId = e.currentTarget.dataset.topicId;
+                            const rKey = e.currentTarget.dataset.repKey;
+                            
+                            if (appData[tId] && appData[tId].reps) {
+                                appData[tId].reps[rKey] = true;
+                                try { localStorage.setItem(STORE_REPS, JSON.stringify(appData)); } catch(err){}
+                                renderRadar();
+                            }
+                        });
+                    });
+                }
+
+                actionBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const topicId = btn.getAttribute('data-topic-id');
+                        if (!appData[topicId]) {
+                            appData[topicId] = {
+                                name: btn.getAttribute('data-topic-name'),
+                                finishDate: currentDayTimestamp,
+                                reps: { rep1: false, rep7: false, rep30: false }
+                            };
+                            try { localStorage.setItem(STORE_REPS, JSON.stringify(appData)); } catch(err){}
+                            updateButtonStates();
+                            renderRadar();
+                        }
+                    });
+                });
+
+                // --- Tracking Module Logic (Çökme Engelleyici Eklendi) ---
+                let trackingChartInstance = null;
+                
+                // CHART.JS YÜKLENMEMİŞSE SİSTEMİ ÇÖKERTMESİNİ ENGELLEYEN KONTROL
+                if (typeof Chart !== 'undefined') {
+                    Chart.defaults.font.family = "'Inter', sans-serif";
+                }
+
+                function updateChartTheme(isDark) {
+                    if (typeof Chart === 'undefined' || !trackingChartInstance) return;
+                    const textColor = isDark ? '#94a3b8' : '#64748b'; 
+                    const gridColor = isDark ? '#334155' : '#e2e8f0'; 
+                    
+                    Chart.defaults.color = textColor;
+                    trackingChartInstance.options.scales.x.ticks.color = textColor;
+                    trackingChartInstance.options.scales.y.ticks.color = textColor;
+                    trackingChartInstance.options.scales.y1.ticks.color = textColor;
+                    trackingChartInstance.options.scales.y.grid.color = gridColor;
+                    trackingChartInstance.update();
+                }
+
+                function renderTrackingChart() {
+                    const canvasEl = document.getElementById('trackingChart');
+                    if (!canvasEl || typeof Chart === 'undefined') return;
+
+                    const ctxTrack = canvasEl.getContext('2d');
+                    trackData.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    const displayData = trackData.slice(-14);
+
+                    const labels = displayData.map(d => {
+                        const dt = new Date(d.date);
+                        return `${dt.getDate()}/${dt.getMonth()+1}`;
+                    });
+                    const qs = displayData.map(d => parseInt(d.questions) || 0);
+                    const nets = displayData.map(d => d.net ? parseFloat(d.net) : null);
+
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const textColor = isDark ? '#94a3b8' : '#64748b';
+                    const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+                    if (trackingChartInstance) trackingChartInstance.destroy();
+
+                    trackingChartInstance = new Chart(ctxTrack, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    type: 'line', label: 'Net', data: nets,
+                                    borderColor: '#f59e0b', backgroundColor: '#f59e0b',
+                                    borderWidth: 3, pointRadius: 4, tension: 0.3, spanGaps: true, yAxisID: 'y1',
+                                },
+                                {
+                                    type: 'bar', label: 'Soru', data: qs,
+                                    backgroundColor: 'rgba(20, 184, 166, 0.8)', hoverBackgroundColor: '#0d9488',
+                                    borderRadius: 6, yAxisID: 'y',
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: { legend: { display: true, position: 'top', align: 'end', labels: { color: textColor } } },
+                            scales: {
+                                x: { grid: { display: false }, ticks: { color: textColor } },
+                                y: { type: 'linear', display: true, position: 'left', grid: { borderDash: [4, 4], color: gridColor }, ticks: { color: textColor } },
+                                y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { color: textColor } }
+                            }
+                        }
+                    });
+                }
+
+                document.getElementById('trackingForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const date = document.getElementById('trackDate').value;
+                    const qs = document.getElementById('trackQuestions').value;
+                    const net = document.getElementById('trackNet').value;
+
+                    if(!date || !qs) return;
+
+                    const existingIdx = trackData.findIndex(d => d.date === date);
+                    if(existingIdx >= 0) trackData[existingIdx] = { date, questions: qs, net };
+                    else trackData.push({ date, questions: qs, net });
+
+                    try { localStorage.setItem(STORE_TRACK, JSON.stringify(trackData)); } catch(err){}
+                    
+                    renderTrackingChart();
+                    
+                    const btn = e.target.querySelector('button');
+                    const origText = btn.textContent;
+                    btn.textContent = "✓ Kaydedildi";
+                    btn.classList.add('bg-brand-500');
+                    setTimeout(() => { 
+                        btn.textContent = origText; 
+                        btn.classList.remove('bg-brand-500');
+                        e.target.reset();
+                        document.getElementById('trackDate').value = new Date().toISOString().split('T')[0];
+                    }, 2000);
+                });
+
+                // --- Backup Logic ---
+                const backupTextarea = document.getElementById('backupTextarea');
+                
+                document.getElementById('btnExport').addEventListener('click', () => {
+                    backupTextarea.value = JSON.stringify({ reps: appData, track: trackData });
+                    try {
+                        backupTextarea.select();
+                        backupTextarea.setSelectionRange(0, 99999); // Mobil destek için
+                        document.execCommand('copy'); 
+                    } catch (err) {}
+                });
+
+                document.getElementById('btnImport').addEventListener('click', () => {
+                    try {
+                        const importedObj = JSON.parse(backupTextarea.value);
+                        if(importedObj.reps || importedObj.track) {
+                            if(confirm("Mevcut verilerin silinip bu koddaki veriler yüklenecek. Onaylıyor musun?")) {
+                                if(importedObj.reps) localStorage.setItem(STORE_REPS, JSON.stringify(importedObj.reps));
+                                if(importedObj.track) localStorage.setItem(STORE_TRACK, JSON.stringify(importedObj.track));
+                                location.reload();
+                            }
+                        } else alert("Geçersiz kod.");
+                    } catch (e) { alert("Kod okunamadı."); }
+                });
+
+                // Sistemi Başlat
+                updateButtonStates();
+                renderRadar();
+                renderTrackingChart();
+
+            } catch (error) {
+                // Eğer hiçbir şey çalışmazsa ekranı tamamen kilitlememek için son güvenlik
+                console.error("Uygulama başlatılırken hata oluştu:", error);
+                document.getElementById('radarList').innerHTML = '<div class="text-center py-4 text-slate-400">Radar aktif (Grafik kütüphanesi bekleniyor...)</div>';
+            }
+        });
+    </script>
+</body>
+</html>
